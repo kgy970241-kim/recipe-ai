@@ -1,0 +1,64 @@
+.uploader {
+  border: 2px dashed var(--border);
+  border-radius: 20px;
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--card);
+}
+
+.uploader:hover,
+.uploader.dragging {
+  border-color: var(--accent);
+  background: #f0faf0;
+}
+
+.uploader-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.uploader-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.uploader-sub {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 24px;
+}
+
+.uploader-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-upload,
+.btn-camera {
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: white;
+  color: var(--text);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-upload:hover,
+.btn-camera:hover {
+  border-color: var(--accent);
+  background: #f0faf0;
+}
+
+.uploader-error {
+  margin-top: 14px;
+  color: var(--danger);
+  font-size: 13px;
+}
