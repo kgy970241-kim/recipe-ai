@@ -50,6 +50,11 @@ export function addSession(session) {
   localStorage.setItem(SESSIONS_KEY, JSON.stringify(all))
 }
 
+export function deleteSession(sessionId) {
+  const all = getAllSessions().filter((s) => s.id !== sessionId)
+  localStorage.setItem(SESSIONS_KEY, JSON.stringify(all))
+}
+
 // ── 썸네일 ──────────────────────────────────────
 export function generateThumbnail(base64, size = 100) {
   return new Promise((resolve) => {

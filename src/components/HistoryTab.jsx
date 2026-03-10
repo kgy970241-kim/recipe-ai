@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { getSessions } from '../services/storage'
+import { getSessions, deleteSession, shareRecipe } from '../services/storage'
 import './HistoryTab.css'
 
 
@@ -17,8 +17,93 @@ function fmtTime(iso) {
 const ACTION_LABEL = { saved: '★ 저장됨', cooked: '✓ 요리함', dismissed: '건너뜀' }
 const ACTION_CLS   = { saved: 'ab-saved', cooked: 'ab-cooked', dismissed: 'ab-dismissed' }
 
+// ── 레시피 상세 모달 (히스토리용) ────────────────
+function HistoryRecipeModal({ session, onClose, onDelete }) {
+  const recipe = session?.step2?.selected_recipe
+  if (!session) return null
+
+  async function handleShare() {
+    if (recipe) await shareRecipe(recipe)
+  }
+
+  function handleDelete() {
+    if (window.confirm('이 기록을 삭제할까요?')) {
+      deleteSession(session.id)
+      onDelete()
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose}>×</button>
+
+        {recipe ? (
+          <>
+            <div className="modal-header">
+              <h2 className="modal-title">{recipe.name}</h2>
+              {recipe.description && <p className="modal-desc">{recipe.description}</p>}
+              <div className="modal-badges">
+                {recipe.cook_time  && <span className="badge badge-time">⏱ {recipe.cook_time}</span>}
+                {recipe.servings   && <span className="badge badge-serving">🍽 {recipe.servings}</span>}
+                {recipe.difficulty && <span className="badge badge-diff">{recipe.difficulty}</span>}
+              </div>
+            </div>
+
+            {(recipe.used_ingredients?.length > 0 || recipe.missing_ingredients?.length > 0) && (
+              <div className="modal-section">
+                <p className="modal-section-title">재료</p>
+                <div className="modal-ingredients">
+                  {recipe.used_ingredients?.map((item, i) => (
+                    <span key={i} className="ing-tag ing-have">{item}</span>
+                  ))}
+                  {recipe.missing_ingredients?.map((item, i) => (
+                    <span key={i} className="ing-tag ing-missing">+{item} 필요</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {recipe.steps?.length > 0 && (
+              <div className="modal-section">
+                <p className="modal-section-title">조리 순서</p>
+                <ol className="modal-steps">
+                  {recipe.steps.map((step, i) => (
+                    <li key={i} className="modal-step">
+                      {step.replace(/^\d+\.\s*/, '')}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {recipe.tips && (
+              <div className="modal-tip"><span>💡</span><p>{recipe.tips}</p></div>
+            )}
+
+            {recipe.youtube_url && (
+              <button className="modal-youtube" onClick={() => window.open(recipe.youtube_url, '_blank', 'noopener,noreferrer')}>
+                ▶ 유튜브에서 영상으로 보기
+              </button>
+            )}
+
+            <button className="modal-share" onClick={handleShare}>📤 레시피 내보내기</button>
+          </>
+        ) : (
+          <div style={{ padding: '20px 0', textAlign: 'center' }}>
+            <p style={{ fontSize: 14, color: '#888', marginBottom: 8 }}>저장된 레시피 상세 정보가 없습니다.</p>
+            <p style={{ fontSize: 13, color: '#aaa' }}>사용한 재료: {session.step1.ingredients.join(', ')}</p>
+          </div>
+        )}
+
+        <button className="btn-delete-session" onClick={handleDelete}>🗑 이 기록 삭제</button>
+      </div>
+    </div>
+  )
+}
+
 // ── 타임라인 뷰 ──────────────────────────────────
-function TimelineView({ sessions }) {
+function TimelineView({ sessions, onSelect, onDelete }) {
   if (sessions.length === 0) {
     return <p className="empty-msg">저장된 기록이 없습니다.<br />레시피를 저장하면 여기에 나타나요.</p>
   }
@@ -35,7 +120,7 @@ function TimelineView({ sessions }) {
         <div key={date} className="tl-group">
           <p className="tl-date-header">{fmtDate(date + 'T00:00:00')}</p>
           {items.map((s) => (
-            <div key={s.id} className="tl-item">
+            <div key={s.id} className="tl-item" onClick={() => onSelect(s)}>
               {s.step1.image_thumbnail
                 ? <img src={s.step1.image_thumbnail} className="tl-thumb" alt="" />
                 : <div className="tl-thumb tl-placeholder">🍳</div>}
@@ -47,9 +132,12 @@ function TimelineView({ sessions }) {
                 </p>
                 <p className="tl-time">{fmtTime(s.timestamp)}</p>
               </div>
-              <span className={`action-badge ${ACTION_CLS[s.action] || ''}`}>
-                {ACTION_LABEL[s.action] || s.action}
-              </span>
+              <div className="tl-right">
+                <span className={`action-badge ${ACTION_CLS[s.action] || ''}`}>
+                  {ACTION_LABEL[s.action] || s.action}
+                </span>
+                <span className="tl-arrow">›</span>
+              </div>
             </div>
           ))}
         </div>
@@ -224,7 +312,13 @@ function StatsView({ sessions }) {
 // ── HistoryTab 루트 ───────────────────────────────
 export default function HistoryTab({ userId, onHome }) {
   const [view, setView] = useState('timeline')
-  const sessions = getSessions(userId)
+  const [sessions, setSessions] = useState(() => getSessions(userId))
+  const [selectedSession, setSelectedSession] = useState(null)
+
+  function refresh() {
+    setSessions(getSessions(userId))
+    setSelectedSession(null)
+  }
 
   return (
     <div className="history-tab">
@@ -241,9 +335,15 @@ export default function HistoryTab({ userId, onHome }) {
 
       <div className="history-count">총 {sessions.length}개의 기록</div>
 
-      {view === 'timeline' && <TimelineView sessions={sessions} />}
+      {view === 'timeline' && <TimelineView sessions={sessions} onSelect={setSelectedSession} onDelete={refresh} />}
       {view === 'calendar' && <CalendarView sessions={sessions} />}
       {view === 'stats'    && <StatsView sessions={sessions} />}
+
+      <HistoryRecipeModal
+        session={selectedSession}
+        onClose={() => setSelectedSession(null)}
+        onDelete={refresh}
+      />
     </div>
   )
 }

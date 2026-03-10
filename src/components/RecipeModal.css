@@ -169,6 +169,25 @@
   background: #e0e0e0;
 }
 
+.btn-delete-session {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  background: #fff5f5;
+  color: var(--danger);
+  border: 1.5px solid #ffcdd2;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-delete-session:active {
+  background: #ffcdd2;
+}
+
 .modal-actions {
   margin-top: 20px;
   padding-top: 16px;

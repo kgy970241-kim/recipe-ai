@@ -115,9 +115,7 @@ export default function App() {
         confidence: result?.confidence || 'high',
       },
       step2: {
-        selected_recipe: selectedRecipe
-          ? { name: selectedRecipe.name, cook_time: selectedRecipe.cook_time, difficulty: selectedRecipe.difficulty }
-          : null,
+        selected_recipe: selectedRecipe || null,   // 전체 레시피 저장
         all_recipes: recipeResult?.recipes.map((r) => r.name) || [],
       },
       action,
