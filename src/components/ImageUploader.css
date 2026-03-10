@@ -1,58 +1,81 @@
 .uploader {
   border: 2px dashed var(--border);
   border-radius: 20px;
-  padding: 48px 24px;
+  padding: 36px 20px 28px;
   text-align: center;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
   background: var(--card);
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.uploader:hover,
 .uploader.dragging {
   border-color: var(--accent);
   background: #f0faf0;
 }
 
 .uploader-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
+  font-size: 52px;
+  margin-bottom: 12px;
 }
 
 .uploader-title {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
   margin-bottom: 6px;
 }
 
 .uploader-sub {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-light);
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .uploader-buttons {
   display: flex;
-  gap: 10px;
-  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.btn-upload,
+/* 카메라 버튼 — 강조 */
 .btn-camera {
-  padding: 10px 20px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 700;
   cursor: pointer;
-  border: 1.5px solid var(--border);
+  background: var(--accent);
+  color: white;
+  border: none;
+  transition: background 0.15s;
+}
+
+.btn-camera:active {
+  background: var(--accent-dark);
+  transform: scale(0.98);
+}
+
+/* 갤러리 버튼 — 보조 */
+.btn-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
   background: white;
   color: var(--text);
-  transition: border-color 0.2s, background 0.2s;
+  border: 1.5px solid var(--border);
+  transition: border-color 0.15s;
 }
 
-.btn-upload:hover,
-.btn-camera:hover {
+.btn-upload:active {
   border-color: var(--accent);
   background: #f0faf0;
 }

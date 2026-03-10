@@ -13,7 +13,9 @@ export async function chat(model, messages) {
 
   if (!res.ok) {
     const err = await res.text()
-    throw new Error(`OpenRouter ${res.status}: ${err}`)
+    const error = new Error(`OpenRouter ${res.status}: ${err}`)
+    error.status = res.status
+    throw error
   }
 
   const data = await res.json()

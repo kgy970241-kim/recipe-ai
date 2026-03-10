@@ -5,8 +5,6 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_SIZE = 10 * 1024 * 1024
 
 export default function ImageUploader({ onImage }) {
-  const fileRef = useRef()
-  const cameraRef = useRef()
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState(null)
 
@@ -30,17 +28,17 @@ export default function ImageUploader({ onImage }) {
     reader.readAsDataURL(file)
   }
 
+  function handleChange(e) {
+    const file = e.target.files[0]
+    if (file) processFile(file)
+    e.target.value = ''
+  }
+
   function handleDrop(e) {
     e.preventDefault()
     setDragging(false)
     const file = e.dataTransfer.files[0]
     if (file) processFile(file)
-  }
-
-  function handleChange(e) {
-    const file = e.target.files[0]
-    if (file) processFile(file)
-    e.target.value = ''
   }
 
   return (
@@ -49,38 +47,39 @@ export default function ImageUploader({ onImage }) {
       onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
-      onClick={() => fileRef.current.click()}
     >
       <div className="uploader-icon">🥦</div>
-      <p className="uploader-title">사진을 드래그하거나 클릭하여 업로드</p>
+      <p className="uploader-title">식재료 사진을 올려주세요</p>
       <p className="uploader-sub">JPEG · PNG · WEBP · 최대 10MB</p>
 
-      <div className="uploader-buttons" onClick={(e) => e.stopPropagation()}>
-        <button className="btn-upload" onClick={() => fileRef.current.click()}>
-          📁 파일 선택
-        </button>
-        <button className="btn-camera" onClick={() => cameraRef.current.click()}>
-          📷 카메라
-        </button>
+      <div className="uploader-buttons">
+        {/* 카메라 — capture로 바로 카메라 실행 */}
+        <label className="btn-camera" htmlFor="camera-input">
+          📷 카메라 촬영
+        </label>
+        <input
+          id="camera-input"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={handleChange}
+          hidden
+        />
+
+        {/* 갤러리 / 파일 선택 */}
+        <label className="btn-upload" htmlFor="file-input">
+          🖼 갤러리
+        </label>
+        <input
+          id="file-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleChange}
+          hidden
+        />
       </div>
 
       {error && <p className="uploader-error">{error}</p>}
-
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={handleChange}
-        hidden
-      />
-      <input
-        ref={cameraRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        onChange={handleChange}
-        hidden
-      />
     </div>
   )
 }

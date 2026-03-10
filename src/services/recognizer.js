@@ -51,25 +51,44 @@ function simpleHash(str) {
   return (h >>> 0).toString(16)
 }
 
-async function callModel(imageBase64) {
-  return chat(MODEL, [
-    {
-      role: 'user',
-      content: [
-        { type: 'image_url', image_url: { url: imageBase64 } },
-        { type: 'text', text: PROMPT },
-      ],
-    },
-  ])
+const VISION_MODELS = [
+  'google/gemma-3-4b-it:free',
+  'google/gemma-3-1b-it:free',
+  'meta-llama/llama-3.2-11b-vision-instruct:free',
+]
+
+async function callModelWithRetry(imageBase64, maxRetries = 3) {
+  for (let i = 0; i < maxRetries; i++) {
+    for (const model of VISION_MODELS) {
+      try {
+        return await chat(model, [
+          {
+            role: 'user',
+            content: [
+              { type: 'image_url', image_url: { url: imageBase64 } },
+              { type: 'text', text: PROMPT },
+            ],
+          },
+        ])
+      } catch (err) {
+        const is429 = err?.message?.includes('429') || err?.status === 429
+        if (is429 && (i < maxRetries - 1 || model !== VISION_MODELS.at(-1))) {
+          continue
+        }
+        throw err
+      }
+    }
+    if (i < maxRetries - 1) await new Promise((r) => setTimeout(r, 2000))
+  }
+  throw new Error('모든 모델에서 rate limit 초과. 잠시 후 다시 시도해주세요.')
 }
 
 export async function recognizeIngredients(imageBase64) {
   let raw
   try {
-    raw = await callModel(imageBase64)
+    raw = await callModelWithRetry(imageBase64)
   } catch {
-    // API 오류 시 1회 재시도
-    raw = await callModel(imageBase64)
+    raw = await callModelWithRetry(imageBase64)
   }
 
   const { ingredients, confidence } = parseResponse(raw)

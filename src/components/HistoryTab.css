@@ -1,0 +1,365 @@
+.history-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 헤더 */
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.view-tabs {
+  display: flex;
+  background: #f0f0f0;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.view-tab {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.view-tab.active {
+  background: white;
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.btn-export {
+  padding: 7px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  font-size: 12px;
+  color: var(--text-light);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-export:hover { border-color: var(--accent); color: var(--accent); }
+
+.history-count {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+/* 공통 */
+.empty-msg {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 14px;
+  line-height: 1.8;
+  padding: 60px 0;
+}
+
+.empty-small {
+  font-size: 13px;
+  color: var(--text-light);
+  padding: 8px 0;
+}
+
+/* 타임라인 아이템 (캘린더에서도 재사용) */
+.tl-group { margin-bottom: 20px; }
+
+.tl-date-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tl-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.tl-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f0f0f0;
+}
+
+.tl-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.tl-info { flex: 1; min-width: 0; }
+
+.tl-recipe {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-ingredients {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-time {
+  font-size: 11px;
+  color: #bbb;
+  margin-top: 3px;
+}
+
+/* 액션 뱃지 */
+.action-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ab-saved    { background: #e3f2fd; color: #1565c0; }
+.ab-cooked   { background: #e8f5e9; color: #2e7d32; }
+.ab-dismissed { background: #f5f5f5; color: #9e9e9e; }
+
+/* ── 캘린더 ── */
+.calendar { display: flex; flex-direction: column; gap: 8px; }
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 4px 0;
+}
+
+.cal-nav button {
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--text-light);
+}
+
+.cal-nav button:hover { border-color: var(--accent); color: var(--accent); }
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.cal-weekdays span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-light);
+  padding: 4px 0;
+}
+
+.cal-weekdays .sunday  { color: #e53935; }
+.cal-weekdays .saturday { color: #1565c0; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-cell {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.cal-cell:hover:not(.cal-empty) { background: #f0faf0; }
+.cal-empty { cursor: default; }
+
+.cal-cell.has-sess { font-weight: 700; color: var(--accent-dark); }
+.cal-cell.cal-today { background: #e8f5e9; font-weight: 700; }
+.cal-cell.cal-selected { background: var(--accent); color: white !important; }
+
+.cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  position: absolute;
+  bottom: 4px;
+}
+
+.cal-cell.cal-selected .cal-dot { background: white; }
+
+.cal-day-sessions {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+  margin-top: 4px;
+}
+
+.cal-day-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+
+/* ── 통계 ── */
+.stats { display: flex; flex-direction: column; gap: 12px; }
+
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+}
+
+.stat-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 12px;
+}
+
+.stat-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 12px;
+  width: 60px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.stat-count {
+  font-size: 11px;
+  color: var(--text-light);
+  width: 24px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.stat-recipe-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.stat-rank {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  width: 24px;
+}
+
+.stat-recipe-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stat-weekly {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 80px;
+  padding-top: 8px;
+}
+
+.stat-day-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.stat-day-bar-bg {
+  flex: 1;
+  width: 100%;
+  background: #f0f0f0;
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.stat-day-bar-fill {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+  min-height: 0;
+  transition: height 0.4s ease;
+}
+
+.stat-day-label {
+  font-size: 9px;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.stat-day-count {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
